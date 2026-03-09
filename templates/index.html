@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🏠 House Price Prediction System</h1>
+                <p>Advanced ML Model for Real Estate Valuation</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tabs Navigation -->
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('single')">Single Prediction</button>
+                <button class="tab-button" onclick="switchTab('batch')">Batch Prediction</button>
+                <button class="tab-button" onclick="switchTab('info')">Model Info</button>
+            </div>
+
+            <!-- Single Prediction Tab -->
+            <div id="single" class="tab-content active">
+                <div class="card">
+                    <h2>🎯 Single Property Prediction</h2>
+                    
+                    <form id="predictionForm" class="form-grid">
+                        <!-- Numeric Features -->
+                        <div class="form-section">
+                            <h3>Property Dimensions</h3>
+                            <div class="form-group">
+                                <label for="area">Area (sqft)</label>
+                                <input type="number" id="area" name="area" value="1500" min="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bedrooms">Bedrooms</label>
+                                <input type="number" id="bedrooms" name="bedrooms" value="3" min="1" max="10" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bathrooms">Bathrooms</label>
+                                <input type="number" id="bathrooms" name="bathrooms" value="2" step="0.5" min="0.5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="age">Age (years)</label>
+                                <input type="number" id="age" name="age" value="5" min="0" max="100" required>
+                            </div>
+                        </div>
+
+                        <!-- Additional Features -->
+                        <div class="form-section">
+                            <h3>Additional Features</h3>
+                            <div class="form-group">
+                                <label for="garage_spaces">Garage Spaces</label>
+                                <input type="number" id="garage_spaces" name="garage_spaces" value="2" min="0" max="5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="year_built">Year Built</label>
+                                <input type="number" id="year_built" name="year_built" value="2015" min="1900" max="2024" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="has_pool">Has Pool</label>
+                                <select id="has_pool" name="has_pool" required>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="has_basement">Has Basement</label>
+                                <select id="has_basement" name="has_basement" required>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Categorical Features -->
+                        <div class="form-section">
+                            <h3>Location & Type</h3>
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <select id="location" name="location" required>
+                                    <option value="Downtown">Downtown</option>
+                                    <option value="Suburb">Suburb</option>
+                                    <option value="CityCenter" selected>City Center</option>
+                                    <option value="Outskirts">Outskirts</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="property_type">Property Type</label>
+                                <select id="property_type" name="property_type" required>
+                                    <option value="House" selected>House</option>
+                                    <option value="Apartment">Apartment</option>
+                                    <option value="Condo">Condo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+
+                    <button class="btn btn-primary" onclick="makePrediction()">🔮 Get Prediction</button>
+
+                    <!-- Results -->
+                    <div id="predictionResults" class="results hidden">
+                        <div class="result-card">
+                            <h3>Prediction Result</h3>
+                            <div class="prediction-value" id="predictionValue">₹0</div>
+                            <div class="confidence">
+                                <span>Confidence:</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" id="confidenceFill"></div>
+                                </div>
+                                <span id="confidenceText">0%</span>
+                            </div>
+                            <div class="insights" id="insights"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Prediction Tab -->
+            <div id="batch" class="tab-content">
+                <div class="card">
+                    <h2>📁 Batch Prediction</h2>
+                    <p>Upload a CSV file with multiple properties to get predictions for all of them.</p>
+                    
+                    <div class="upload-section">
+                        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                            <p>📤 Click to upload CSV file</p>
+                            <p class="small">or drag and drop</p>
+                        </div>
+                        <input type="file" id="fileInput" accept=".csv" onchange="handleFileUpload()" style="display: none;">
+                    </div>
+
+                    <div id="batchResults" class="results hidden">
+                        <div class="result-card">
+                            <h3>Batch Processing Results</h3>
+                            <div class="batch-stats">
+                                <div class="stat">
+                                    <span class="stat-label">Properties Processed</span>
+                                    <span class="stat-value" id="batchCount">0</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Average Price</span>
+                                    <span class="stat-value" id="batchAvg">₹0</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Price Range</span>
+                                    <span class="stat-value" id="batchRange">₹0 - ₹0</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="downloadResults()">📥 Download Results</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Info Tab -->
+            <div id="info" class="tab-content">
+                <div class="card">
+                    <h2>ℹ️ Model Information</h2>
+                    <div id="modelInfo" class="model-info">
+                        <p>Loading model information...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🚀 Machine Learning Fundamentals - End-to-End ML System</p>
+            <p>Advanced ML Model Serving | Production-Ready API</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
